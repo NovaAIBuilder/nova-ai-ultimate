@@ -5,31 +5,43 @@ export async function POST(request: Request) {
   try {
     const { message } = await request.json();
 
-    const response = await fetch('http://localhost:11434/api/chat', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama3.2:3b',
-        messages: [{ role: 'user', content: message }],
-        stream: false,
-      }),
-    });
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
-    if (!response.ok) {
+    if (!accountId || !apiToken) {
       return NextResponse.json(
-        { error: 'Could not contact the AI model.' },
+        { error: 'Cloudflare credentials are missing.' },
         { status: 500 }
       );
     }
 
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/meta/llama-3.1-8b-instruct`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ prompt: message }),
+      }
+    );
+
     const data = await response.json();
 
-    return NextResponse.json({ reply: data.message.content });
+    if (!response.ok || !data.success) {
+      return NextResponse.json(
+        { error: 'Cloudflare AI could not answer. Please try again.' },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      reply: data.result.response,
+    });
   } catch {
     return NextResponse.json(
-      { error: 'Could not connect to Ollama. Is it running?' },
+      { error: 'Could not connect to Cloudflare AI.' },
       { status: 500 }
     );
   }
