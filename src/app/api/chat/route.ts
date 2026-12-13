@@ -23,7 +23,18 @@ export async function POST(request: Request) {
           'Authorization': `Bearer ${apiToken}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ prompt: message }),
+       body: JSON.stringify({
+  prompt: `You are NOVA, a helpful, friendly AI assistant.
+Answer the user's actual question directly.
+Never invent a story unless the user asks for one.
+Keep answers clear and natural.
+
+User: ${message}
+
+NOVA:`,
+  max_tokens: 300,
+  temperature: 0.3,
+}),
       }
     );
 
