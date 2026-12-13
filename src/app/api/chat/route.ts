@@ -20,21 +20,24 @@ export async function POST(request: Request) {
       {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiToken}`,
+          Authorization: `Bearer ${apiToken}`,
           'Content-Type': 'application/json',
         },
-       body: JSON.stringify({
-  prompt: `You are NOVA, a helpful, friendly AI assistant.
-Answer the user's actual question directly.
-Never invent a story unless the user asks for one.
-Keep answers clear and natural.
-
-User: ${message}
-
-NOVA:`,
-  max_tokens: 300,
-  temperature: 0.3,
-}),
+        body: JSON.stringify({
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are NOVA, a friendly and helpful AI assistant. Answer the user directly and naturally. Do not invent conversations, repeat the prompt, or write fictional stories unless asked. Give clear, accurate answers. If you do not know something, say so.',
+            },
+            {
+              role: 'user',
+              content: message,
+            },
+          ],
+          max_tokens: 300,
+          temperature: 0.3,
+        }),
       }
     );
 
